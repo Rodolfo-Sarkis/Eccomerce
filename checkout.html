@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Finalizar compra — Vitrine</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container" style="padding:30px 16px">
+    <a href="index.html" style="display:inline-block;margin-bottom:14px">← Voltar às compras</a>
+    <h1>Finalizar pedido</h1>
+
+    <section id="checkoutSummary" style="margin-top:18px"></section>
+
+    <section style="margin-top:18px">
+      <h3>Dados para entrega</h3>
+      <form id="checkoutForm" style="display:grid;gap:8px;max-width:520px">
+        <input id="nome" placeholder="Nome completo" required />
+        <input id="telefone" placeholder="Telefone" required />
+        <input id="endereco" placeholder="Endereço completo" required />
+        <input id="cep" placeholder="CEP" maxlength="8" required />
+        <select id="pagamento">
+          <option value="link">Gerar link de pagamento (exemplo)</option>
+        </select>
+        <button id="payBtn" class="btn primary">Pagar</button>
+      </form>
+    </section>
+  </div>
+
+  <script>
+    // monta resumo a partir do localStorage
+    const payload = JSON.parse(localStorage.getItem('checkout_payload') || 'null');
+    const summaryEl = document.getElementById('checkoutSummary');
+    if(!payload){
+      summaryEl.innerHTML = '<div class="muted">Nenhum item para finalizar. Volte à loja.</div>';
+    } else {
+      const itemsHtml = payload.items.map(i => `<div style="display:flex;justify-content:space-between;margin-bottom:6px"><div>${i.qty}x ${i.name}</div><div>${(i.price*i.qty).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}</div></div>`).join('');
+      summaryEl.innerHTML = `<h3>Resumo do pedido</h3>${itemsHtml}<div style="border-top:1px solid #eee;padding-top:8px"><div style="display:flex;justify-content:space-between"><div>Subtotal</div><div>${(payload.subtotal).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}</div></div><div style="display:flex;justify-content:space-between"><div>Desconto</div><div>-${(payload.discount).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}</div></div><div style="display:flex;justify-content:space-between;font-weight:700"><div>Frete</div><div>${(payload.frete).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}</div></div></div>` ;
+    }
+
+    document.getElementById('payBtn').addEventListener('click', (e)=>{
+      e.preventDefault();
+      // aqui você criaria a ordem no servidor e obteria link de pagamento (PagSeguro/MP/Stripe)
+      // para demo, redirecionamos a um link exemplo
+      alert('Simulando criação de pagamento. Em produção, integre com seu gateway no servidor.');
+      window.location.href = 'https://example.com/pagar';
+    });
+  </script>
+</body>
+</html>
